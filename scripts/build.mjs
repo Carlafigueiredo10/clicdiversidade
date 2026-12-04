@@ -44,6 +44,11 @@ sh('npm run build', resolve(root, 'app'))
 console.log('📜 gerando dist/_redirects (SPA fallback de /jornada/*)')
 writeFileSync(
   resolve(dist, '_redirects'),
+  // 1) Dominio antigo -> dominio proprio (301, preserva caminho e query).
+  //    Fica no topo: o _redirects e lido antes do netlify.toml e a primeira
+  //    regra que casa vence. Deploy previews (deploy-preview-N--...) nao casam.
+  'https://clicdiversidade.netlify.app/*  https://clicdiversidade.com/:splat  301!\n' +
+  // 2) SPA fallback do /jornada/*
   '/jornada/*  /jornada/index.html  200\n',
 )
 

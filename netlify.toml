@@ -41,7 +41,8 @@
   to = "/.netlify/functions/governanca"
   status = 200
 
-# O SPA fallback do /jornada/* e gerado em build time como dist/_redirects
+# O redirect clicdiversidade.netlify.app -> clicdiversidade.com e o
+# SPA fallback do /jornada/* sao gerados em build time como dist/_redirects
 # (ver scripts/build.mjs). Isso evita um bug do netlify-cli no Windows
 # que aplicava path.join() no rewrite e quebrava /jornada/ em dev.
 #
