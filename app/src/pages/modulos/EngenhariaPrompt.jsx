@@ -1,13 +1,15 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Tabs from '../../features/modulos/Tabs'
 import SlideNavigator from '../../components/SlideNavigator'
+import PratiquePTCFSL from '../../features/modulos/engenharia-prompt/PratiquePTCFSL'
 import SemaforoHumanosComando from '../../features/modulos/engenharia-prompt/SemaforoHumanosComando'
 import { tr } from '../../i18n'
 
 const T = tr({
   pt: {
     aba: 'Apresentação',
-    deckTitle: 'Bloco 2 — Engenharia de Prompt',
+    abaPratique: 'Pratique',
+    deckTitle: 'Módulo 04 · Engenharia de prompt',
     voltar: '← Voltar aos módulos',
     modulo: 'Módulo 04',
     titulo: 'Engenharia de Prompt',
@@ -15,7 +17,8 @@ const T = tr({
   },
   es: {
     aba: 'Presentación',
-    deckTitle: 'Bloque 2 — Ingeniería de Prompts',
+    abaPratique: 'Practica',
+    deckTitle: 'Módulo 04 · Ingeniería de prompts',
     voltar: '← Volver a los módulos',
     modulo: 'Módulo 04',
     titulo: 'Ingeniería de Prompts',
@@ -31,13 +34,16 @@ const TABS = [
       <SlideNavigator
         src="apresentacoes/bloco2-engenharia-prompt.html"
         title={T.deckTitle}
-        slideCount={18}
+        slideCount={23}
       />
     ),
   },
+  { id: 'pratique', label: T.abaPratique, render: () => <PratiquePTCFSL /> },
 ]
 
+// ?aba=pratique abre direto no montador (QR da tela "Agora e a sua vez").
 export default function EngenhariaPrompt() {
+  const [params] = useSearchParams()
   return (
     <main className="px-5 py-12 md:py-16">
       <div className="mx-auto max-w-5xl">
@@ -61,7 +67,7 @@ export default function EngenhariaPrompt() {
         </div>
 
         <div className="mt-10">
-          <Tabs tabs={TABS} />
+          <Tabs tabs={TABS} defaultId={params.get('aba') ?? undefined} />
         </div>
 
         <SemaforoHumanosComando />

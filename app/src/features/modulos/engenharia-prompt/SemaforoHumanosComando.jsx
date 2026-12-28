@@ -33,7 +33,7 @@ const SINAIS_PT = [
         processos. A IA não deve ser usada para tomar decisões finais que
         afetem direitos do cidadão sem a{' '}
         <strong className="text-ink">Avaliação de Impacto Algorítmico</strong>.
-        Lembre-se: os dados refletem a sociedade — cuidado com exclusões
+        Lembre-se: os dados refletem a sociedade. Cuidado com exclusões
         indiretas (ex.: o CEP ou bairro que a máquina associa à renda ou
         raça).
       </>
@@ -97,7 +97,7 @@ const SINAIS_ES = [
         procesos. La IA no debe usarse para tomar decisiones finales que
         afecten derechos de la ciudadanía sin una{' '}
         <strong className="text-ink">Evaluación de Impacto Algorítmico</strong>.
-        Recuerda: los datos reflejan a la sociedad — cuidado con las
+        Recuerda: los datos reflejan a la sociedad. Cuidado con las
         exclusiones indirectas (por ejemplo, el código postal o el barrio que
         la máquina asocia con ingresos o raza).
       </>

@@ -10,6 +10,7 @@ const T = tr({
       'Escolha um agente, copie as instruções para qualquer IA ou baixe o arquivo de skill e suba no Gemini. O catálogo cresce: novos agentes entram aqui.',
     todos: 'Todos',
     copiar: 'Copiar instruções',
+    copiarCurto: 'Versão para GPT e Copilot',
     copiado: '✓ Copiado',
     baixar: 'Baixar SKILL.md',
     ficha: 'Ver ficha completa',
@@ -26,6 +27,7 @@ const T = tr({
       'Elige un agente, copia las instrucciones para cualquier IA o descarga el archivo de skill y súbelo a Gemini. El catálogo crece: los nuevos agentes entran aquí.',
     todos: 'Todos',
     copiar: 'Copiar instrucciones',
+    copiarCurto: 'Versión para GPT y Copilot',
     copiado: '✓ Copiado',
     baixar: 'Descargar SKILL.md',
     ficha: 'Ver ficha completa',
@@ -50,13 +52,13 @@ function baixar(agente) {
 }
 
 function Card({ agente, aberto, onAbrir }) {
-  const [copiado, setCopiado] = useState(false)
+  const [copiado, setCopiado] = useState(null)
 
-  async function copiar() {
+  async function copiar(qual) {
     try {
-      await navigator.clipboard.writeText(agente.prompt)
-      setCopiado(true)
-      setTimeout(() => setCopiado(false), 2000)
+      await navigator.clipboard.writeText(agente[qual])
+      setCopiado(qual)
+      setTimeout(() => setCopiado(null), 2000)
     } catch (e) {
       console.error('Copy failed:', e)
     }
@@ -86,11 +88,20 @@ function Card({ agente, aberto, onAbrir }) {
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={copiar}
+          onClick={() => copiar('prompt')}
           className="rounded-full bg-ink text-page px-4 py-2 text-xs font-medium hover:opacity-90 transition"
         >
-          {copiado ? T.copiado : T.copiar}
+          {copiado === 'prompt' ? T.copiado : T.copiar}
         </button>
+        {agente.promptCurto && (
+          <button
+            type="button"
+            onClick={() => copiar('promptCurto')}
+            className="rounded-full border border-line px-4 py-2 text-xs font-medium text-ink hover:bg-page transition"
+          >
+            {copiado === 'promptCurto' ? T.copiado : T.copiarCurto}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => baixar(agente)}
@@ -147,7 +158,7 @@ export default function Catalogo() {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
         {lista.map((a) => (
           <Card
             key={a.id}

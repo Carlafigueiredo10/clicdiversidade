@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Tabs from '../../features/modulos/Tabs'
 import Escada from '../../features/modulos/criando-assistente/Escada'
 import Catalogo from '../../features/modulos/criando-assistente/Catalogo'
@@ -31,7 +31,9 @@ const TABS = [
   { id: 'catalogo', label: T.abas[1], render: () => <Catalogo /> },
 ]
 
+// ?aba=catalogo abre direto no catalogo de agentes.
 export default function CriandoAssistente() {
+  const [params] = useSearchParams()
   return (
     <main className="px-5 py-12 md:py-16">
       <div className="mx-auto max-w-5xl">
@@ -57,7 +59,7 @@ export default function CriandoAssistente() {
         </div>
 
         <div className="mt-10">
-          <Tabs tabs={TABS} />
+          <Tabs tabs={TABS} defaultId={params.get('aba') ?? undefined} />
         </div>
       </div>
     </main>
