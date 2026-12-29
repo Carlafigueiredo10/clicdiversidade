@@ -1433,7 +1433,7 @@ export const TRILHAS = [
         "numero": 1,
         "titulo": "LGPD no Dia a Dia",
         "subtitulo": "Lei Geral de Proteção de Dados Aplicada ao Serviço Público",
-        "descricao": "Você lida com dados de cidadãs todos os dias. CPF, endereço, saúde, renda — dados sensíveis que a LGPD protege. Este módulo traduz a lei em situações reais do serviço público: o que pode, o que não pode e como se proteger.",
+        "descricao": "Você lida com dados de cidadãs todos os dias. CPF, endereço, saúde, renda: dados pessoais, alguns deles sensíveis, que a LGPD protege. Este módulo traduz a lei em situações reais do serviço público: o que pode, o que não pode e como se proteger.",
         "navLabel": "Despertar Analítico",
         "recursos": [
           {

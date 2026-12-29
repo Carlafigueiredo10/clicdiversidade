@@ -165,6 +165,21 @@ const MODULOS = [
     external: true,
     disponivel: true,
   },
+  {
+    numero: '11',
+    icon: '\u{1F512}',
+    titulo: tr({ pt: 'Proteção de dados', es: 'Protección de datos' }),
+    descricao: tr({
+      pt: 'O que pode ir para a IA, o que não pode e o que fazer se um dado escapar. LGPD e ECA Digital em situações do serviço público.',
+      es: 'Qué puede ir a la IA, qué no y qué hacer si un dato se escapa. Situaciones del servicio público, con base en la legislación de Brasil.',
+    }),
+    stats: [
+      { value: tr({ pt: '3 níveis', es: '3 niveles' }), label: tr({ pt: 'de exercícios', es: 'de ejercicios' }) },
+    ],
+    ctaText: tr({ pt: 'Acessar conteúdo', es: 'Ver contenido' }),
+    to: '/modulos/protecao-de-dados',
+    disponivel: true,
+  },
 ]
 
 export default function ModulosGrid() {

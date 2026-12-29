@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import Layout from './Layout'
 import Jornada from '../pages/Jornada'
 import EngenhariaPrompt from '../pages/modulos/EngenhariaPrompt'
+import ProtecaoDados from '../pages/modulos/ProtecaoDados'
 import CriandoAssistente from '../pages/modulos/CriandoAssistente'
 import ConstruindoTecnologia from '../pages/modulos/ConstruindoTecnologia'
 import Trilhas from '../pages/modulos/Trilhas'
@@ -32,6 +33,7 @@ export const router = createBrowserRouter(
       children: [
         { path: '/', element: <Jornada /> },
         { path: '/modulos/engenharia-prompt', element: <EngenhariaPrompt /> },
+        { path: '/modulos/protecao-de-dados', element: <ProtecaoDados /> },
         {
           path: '/modulos/criando-assistente',
           element: <CriandoAssistente />,

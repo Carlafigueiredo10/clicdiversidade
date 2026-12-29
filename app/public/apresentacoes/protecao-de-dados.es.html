@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 11 · Protección de datos</title>
+<!-- Version em portugues: protecao-de-dados.html (mesma estrutura; ao editar uma, atualizar a outra). -->
+<script src="/assets/clic-lang.js"></script>
+<script>if(window.CLIC_LANG==='pt')location.replace(location.pathname.replace(/\.es\.html$/,'.html')+location.search+location.hash)</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--f:'Fraunces',serif;--s:'Inter',sans-serif;--lav:#c4b5fd;--cy:#7dd3fc;--go:#e9c46a;--co:#f4a28c;--text:#ece9f7;--soft:rgba(236,233,247,.84);--dim:#a5a1c4;--ln:rgba(196,181,253,.2)}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--s)}
+body{background:radial-gradient(ellipse 75% 70% at 55% 40%,#0d1440 0%,#070b24 62%,#04061a 100%);color:var(--text)}
+#bg{position:fixed;inset:0;pointer-events:none}
+.deck{position:fixed;inset:0;z-index:1}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;gap:2.8vh;padding:64px 5.5vw 9vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(196,181,253,.3) transparent;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s;pointer-events:none}
+.slide.active{opacity:1;transform:none;pointer-events:all}
+.slide.exit{opacity:0;transition:opacity .3s}
+.slide:not(.active):not(.exit){visibility:hidden}
+h1,h2{font-family:var(--f);font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.8rem,6.6vw,6.6rem)}h2{font-size:clamp(1.9rem,3.7vw,3.7rem)}
+em{font-style:italic;font-weight:300;color:var(--lav)}
+.lead{font-size:clamp(1.02rem,1.5vw,1.5rem);line-height:1.5;color:var(--soft);max-width:64ch}
+.punch{font-family:var(--f);font-style:italic;font-size:clamp(1.15rem,1.9vw,1.9rem);line-height:1.35;color:var(--go)}
+.src{font-size:clamp(12px,.92vw,15px);line-height:1.5;color:var(--dim)}
+a{color:var(--cy);text-underline-offset:4px}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a{animation:up .6s calc(var(--i,1)*.16s) both}
+.row{display:flex;gap:1.6vw;align-items:stretch}.row>*{flex:1;min-width:0}
+.col{border-top:2px solid var(--c,var(--lav));padding:2vh 0 0;display:flex;flex-direction:column;gap:1.2vh}
+.col h3{font-family:var(--f);font-weight:500;font-size:clamp(1.25rem,2vw,2rem);line-height:1.2;color:var(--c)}
+.col p{font-size:clamp(.98rem,1.3vw,1.3rem);line-height:1.5;color:var(--soft)}
+.capa{flex-direction:row;align-items:center;gap:4vw}.capa>div:first-child{flex:1;display:flex;flex-direction:column;gap:3vh}
+.orb{width:min(36vw,64vh);overflow:visible}.orb g{transform-origin:200px 200px;animation:spin 90s linear infinite}.orb g.r{animation-duration:130s;animation-direction:reverse}
+.ls{list-style:none}.ls li{display:grid;grid-template-columns:minmax(8ch,20%) 1fr;gap:2vw;align-items:baseline;padding:1.9vh 0;border-top:1px solid var(--ln)}
+.ls b{font-family:var(--f);font-weight:400;font-style:italic;font-size:clamp(1.4rem,2.5vw,2.5rem);color:var(--c)}
+.ls span{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.4;color:var(--soft)}
+.chat{border:1px solid var(--ln);border-radius:20px;background:rgba(196,181,253,.06);padding:2.6vh 2vw;font-size:clamp(1.15rem,2vw,2.05rem);line-height:1.65}
+.chat mark{color:inherit;background:linear-gradient(var(--c),var(--c)) no-repeat 0 100%/0 3px;animation:mk .7s calc(.8s + var(--i)*.9s) both;padding-bottom:3px}
+@keyframes mk{to{background-size:100% 3px;color:var(--c)}}
+.flags{display:flex;flex-wrap:wrap;gap:1.2vh 2.6vw;list-style:none}.flags li{font-size:clamp(1rem,1.35vw,1.35rem);color:var(--c);animation:up .5s calc(1.1s + var(--i)*.9s) both}
+.split{display:flex;gap:5vw;align-items:center}.split>div{flex:1;display:flex;flex-direction:column;gap:2.4vh;min-width:0}.split>.fig{flex:0 0 38%}
+.fig svg{width:100%;max-height:60vh}
+.fig circle{animation:ring .9s calc(var(--i)*.55s) both;transform-origin:200px 200px}
+@keyframes ring{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
+.st{list-style:none}.st li{display:flex;justify-content:space-between;gap:1.5rem;align-items:baseline;padding:1.5vh 0;border-top:1px solid var(--ln);font-size:clamp(1rem,1.45vw,1.45rem);color:var(--soft);animation:up .6s calc(var(--i)*.55s) both}
+.st b{font-family:var(--f);font-weight:400;font-size:1.6em;color:var(--c);line-height:1}
+.box{border:1px solid var(--c);border-radius:18px;padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.4vh;background:rgba(196,181,253,.045)}
+.box h3{font-size:clamp(1rem,1.2vw,1.25rem);font-weight:600;color:var(--c)}.box p{font-size:clamp(1.05rem,1.45vw,1.5rem);line-height:1.6}
+.box i{font-style:normal;color:var(--c)}
+.qrb{flex:0 0 auto!important;width:min(42vh,320px);padding:14px;background:#fff;border-radius:18px;line-height:0}.qrb svg{width:100%}
+.s9-right{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1.2vw}
+.s9-item{display:flex;gap:1rem;align-items:center;padding:1.7vh 1.2vw;border:1px solid var(--ln);border-radius:14px;cursor:pointer;font-size:clamp(1rem,1.3vw,1.3rem);line-height:1.4;color:var(--soft);transition:border-color .3s,background .3s}
+.s9-item.checked{border-color:rgba(125,211,252,.55);background:rgba(125,211,252,.08);color:var(--text)}
+.s9-checkbox{flex:0 0 26px;height:26px;border:1.5px solid var(--dim);border-radius:7px;display:grid;place-items:center;font-size:15px}
+.s9-item.checked .s9-checkbox{background:var(--cy);border-color:var(--cy);color:#070b24}
+.pg{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}#prog-fill{height:100%;width:0;background:var(--cy);transition:width .4s}
+#s9-complete{display:none}
+#prog{position:fixed;top:0;left:0;height:3px;z-index:200;background:linear-gradient(90deg,var(--lav),var(--cy),var(--go));transition:width .5s}
+#logo,#ctr{position:fixed;top:1.35rem;z-index:100;font-size:13px;color:var(--dim)}#logo{left:2rem}#ctr{right:2rem;font-variant-numeric:tabular-nums}
+.etapas{position:fixed;top:.75rem;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:2px;white-space:nowrap}
+.etapas button{border:0;background:none;color:var(--dim);font:500 clamp(12px,.95vw,14px) var(--s);padding:8px 13px;border-radius:100px;cursor:pointer}
+.etapas button:hover{color:var(--text)}.etapas button[aria-current=step]{color:var(--text);background:rgba(196,181,253,.16)}
+.nav{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:1rem}
+.nb{width:38px;height:38px;border-radius:50%;border:1px solid var(--ln);background:#0d1440;color:var(--soft);cursor:pointer;font-size:15px}.nb:disabled{opacity:.25;cursor:default}
+.dots{display:flex;gap:6px}.dot{width:6px;height:6px;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.22);cursor:pointer;transition:width .3s}.dot.on{width:24px;background:var(--lav)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.slide *{animation-duration:.01s!important;animation-delay:0s!important}}
+@media (max-width:800px){
+#logo{left:14px;top:14px}#ctr{right:14px;top:14px}.etapas{top:36px}.etapas button{font-size:12px;padding:9px 7px}
+.slide{padding:96px 18px 92px;justify-content:flex-start;gap:1.3rem}.slide>*{flex-shrink:0}
+.row,.split,.capa{flex-direction:column;align-items:stretch}.row{gap:1.3rem}.row>*,.split>div,.capa>div:first-child{flex:none}
+.orb{width:min(64vw,34vh);align-self:center}.split>.fig{width:62%;align-self:center;flex:none}
+.ls li{grid-template-columns:1fr;gap:.3rem}.box,.chat{padding:1.1rem}.qrb{width:210px;align-self:center}
+.s9-right{display:flex;flex-direction:column}.s9-item{padding:.9rem 1rem}.dots{display:none}.nb{width:44px;height:44px}
+.nav{left:0;right:0;bottom:0;transform:none;justify-content:center;padding:26px 0 14px;background:linear-gradient(transparent,#070b24 45%);pointer-events:none}.nb{pointer-events:auto}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="prog"></div><div id="logo">CLIC_diversidade</div>
+<div class="etapas" id="etapas" role="group" aria-label="Etapas del módulo"></div><div id="ctr"></div>
+<div class="deck" id="deck">
+<div class="slide capa active" id="s1">
+<div><h1 class="a">Protección<br>de <em>datos</em></h1>
+<p class="lead a" style="--i:2">Lo que pegas en el chat sale de tus manos.</p>
+<p class="src a" style="--i:3">Módulo 11 · Humanos al Mando<br>Este módulo usa la legislación de Brasil (LGPD y ECA Digital). En Uruguay, consulta la Ley 18.331; en otro país, la ley local.</p></div>
+<svg class="orb a" style="--i:2" viewBox="0 0 400 400" fill="none" aria-hidden="true"><circle cx="200" cy="200" r="70" stroke="rgba(196,181,253,.38)"/><circle cx="200" cy="200" r="125" stroke="rgba(196,181,253,.26)"/><circle cx="200" cy="200" r="182" stroke="rgba(196,181,253,.16)"/><circle cx="200" cy="200" r="7" fill="#ece9f7"/><g><circle cx="270" cy="200" r="6" fill="#c4b5fd"/></g><g class="r"><circle cx="111.6" cy="288.4" r="7" fill="#e9c46a"/></g><g><circle cx="200" cy="382" r="8" fill="#7dd3fc"/></g></svg>
+</div>
+
+<div class="slide " id="ob">
+<h2 class="a">Al final, serás <em>capaz de</em></h2><ul class="ls"><li class="a" style="--c:var(--lav);--i:2"><b>Reconocer</b><span>datos personales, datos sensibles y lo que identifica a alguien incluso sin nombre</span></li><li class="a" style="--c:var(--cy);--i:3"><b>Decidir</b><span>qué puede ir a la IA, en qué herramienta y para qué</span></li><li class="a" style="--c:var(--go);--i:4"><b>Proteger</b><span>a quienes más pierden cuando un dato se escapa</span></li><li class="a" style="--c:var(--lav);--i:5"><b>Actuar</b><span>si un dato terminó donde no debía</span></li></ul>
+</div>
+
+<div class="slide " id="cena">
+<h2 class="a">Un pedido que <em>parece inocente</em></h2><p class="chat a" style="--i:2">Resume el expediente de <mark style="--c:var(--lav);--i:1">Joana Prado, documento 0.000.000-0</mark>, <mark style="--c:var(--go);--i:2">con licencia por depresión</mark>, y <mark style="--c:var(--co);--i:3">di si hay que negarle el beneficio</mark>.</p>
+<ul class="flags"><li style="--c:var(--lav);--i:1">Dato personal</li><li style="--c:var(--go);--i:2">Dato sensible, de salud</li><li style="--c:var(--co);--i:3">Decisión sobre un derecho</li></ul><p class="punch a" style="--i:25">Tres problemas en una frase.</p><p class="src a" style="--i:25">Persona y datos ficticios.</p>
+</div>
+
+<div class="slide " id="dado">
+<h2 class="a">Un dato personal no es <em>solo el documento</em></h2><div class="row"><div class="col a" style="--c:var(--lav);--i:2"><h3>Identifica</h3><p>Nombre, documento, legajo, correo, foto, voz.</p></div><div class="col a" style="--c:var(--cy);--i:3"><h3>Puede identificar</h3><p>Cargo, ciudad, fecha, número de expediente. Por separado dicen poco. Juntos, señalan a alguien.</p></div><div class="col a" style="--c:var(--go);--i:4"><h3>Sensible</h3><p>Raza o etnia, religión, opinión política, afiliación sindical, salud, vida sexual, genética y biometría.</p></div></div><p class="lead a" style="--i:6">El documento, el domicilio y los ingresos no están en la lista de datos sensibles de la ley. <strong>Aun así, son datos personales y pueden causar daño.</strong></p><p class="src a" style="--i:7">LGPD (Brasil), art. 5, I y II.</p>
+</div>
+
+<div class="slide " id="tratar">
+<h2 class="a">Pegar en el chat <em>ya es tratar datos</em></h2><p class="lead a" style="--i:2">Para la LGPD, tratamiento es toda operación con datos personales: recolectar, consultar, copiar, resumir, compartir, borrar. Con IA, la ley sigue vigente.</p><div class="row"><div class="col a" style="--c:var(--lav);--i:2"><h3>Sale del organismo</h3><p>El texto va al servidor de otra empresa, a veces en otro país.</p></div><div class="col a" style="--c:var(--cy);--i:3"><h3>Puede quedar guardado</h3><p>Borrar la conversación de tu pantalla no siempre borra la copia de allá.</p></div><div class="col a" style="--c:var(--go);--i:4"><h3>Puede entrenar a la IA</h3><p>Depende de la herramienta, del plan y de la configuración. Verifica antes.</p></div></div><p class="src a" style="--i:6">LGPD (Brasil), art. 5, X.</p>
+</div>
+
+<div class="slide " id="perg">
+<h2 class="a">Tres preguntas <em>antes de pegar</em></h2><div class="row"><div class="col a" style="--c:var(--lav);--i:2"><h3>¿Necesito este dato?</h3><p>Usa el mínimo. Casi siempre la tarea funciona sin nombre, número ni historia de nadie.</p></div><div class="col a" style="--c:var(--cy);--i:3"><h3>¿Puedo usarlo para esto?</h3><p>El dato se recolectó con una finalidad. En el servicio público, la base suele ser la ley o la política pública, no tu conveniencia.</p></div><div class="col a" style="--c:var(--go);--i:4"><h3>¿Esta herramienta puede recibirlo?</h3><p>¿Hay contrato, seguridad y autorización del organismo para este tipo de dato?</p></div></div><p class="punch a" style="--i:6">Un “no” o un “no sé” ya alcanza para no pegar.</p><p class="src a" style="--i:7">LGPD (Brasil), arts. 6, 7, 11 y 23: finalidad, necesidad, base legal y seguridad.</p>
+</div>
+
+<div class="slide " id="ferr">
+<h2 class="a">La herramienta <em>cambia la respuesta</em></h2><ul class="ls"><li class="a" style="--c:var(--co);--i:2"><b>Cuenta personal</b><span>Solo información pública o ficticia. También vale para la versión que pagas tú.</span></li><li class="a" style="--c:var(--go);--i:3"><b>Contratada</b><span>Lo que permiten el contrato y la norma del organismo. Entrar con la cuenta del trabajo no es una autorización.</span></li><li class="a" style="--c:var(--cy);--i:4"><b>Sin IA</b><span>Una planilla, un modelo o alguien del equipo a veces lo resuelve sin exponer a nadie.</span></li></ul><p class="lead a" style="--i:6">En el Ministerio de Gestión de Brasil (MGI), la política limita la IA generativa a información pública y prohíbe datos personales y reservados. <strong>¿Cuál es la regla de tu organismo?</strong></p><p class="src a" style="--i:7">Portaria MGI n.º 3.485/2026 (Brasil), según acta del comité de tecnología del ministerio.</p>
+</div>
+
+<div class="slide " id="nome">
+<div class="split"><div><h2 class="a">Quitar el nombre <em>no alcanza</em></h2><ul class="st"><li style="--c:var(--lav);--i:1"><span>Trabaja en la intendencia</span><b>1.200</b></li><li style="--c:var(--cy);--i:2"><span>Es médica</span><b>14</b></li><li style="--c:var(--go);--i:3"><span>Atiende en la policlínica rural</span><b>2</b></li><li style="--c:var(--co);--i:4"><span>Tomó licencia en marzo</span><b>1</b></li></ul>
+<p class="punch a" style="--i:17">Nadie escribió su nombre. Todo el pueblo sabe quién es.</p>
+<p class="src a" style="--i:18">Números ilustrativos. Cambiar el nombre por un código que el organismo puede revertir es seudonimizar: sigue siendo dato personal. LGPD (Brasil), arts. 12 y 13, § 4.</p></div><div class="fig" aria-hidden="true"><svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="185" stroke="rgba(196,181,253,.45)" stroke-width="1.5" fill="none" style="--i:1"/><circle cx="200" cy="200" r="120" stroke="#7dd3fc" stroke-width="1.5" fill="none" style="--i:2"/><circle cx="200" cy="200" r="58" stroke="#e9c46a" stroke-width="1.5" fill="none" style="--i:3"/><circle cx="200" cy="200" r="11" stroke="none" stroke-width="0" fill="#f4a28c" style="--i:4"/></svg></div></div>
+</div>
+
+<div class="slide " id="reesc">
+<h2 class="a">Pide el modelo, <em>no el caso</em></h2><div class="row"><div class="box a" style="--c:var(--co);--i:2"><h3>Expone</h3><p>Responde a <i>Marcos Lima</i>, de <i>Rivera</i>, a quien le negaron la ayuda porque venció <i>el certificado de su hijo autista</i>.</p></div>
+<div class="box a" style="--c:var(--cy);--i:4"><h3>Resuelve</h3><p>Escribe un modelo de respuesta, en lenguaje claro, para un pedido negado por un documento vencido. Usa los campos <i>[NOMBRE]</i>, <i>[DOCUMENTO]</i> y <i>[PLAZO]</i>. Explica cómo presentar un nuevo documento y cómo recurrir.</p></div></div><p class="lead a" style="--i:6">Completa los campos después, fuera de la IA. El modelo además sirve para las próximas cien respuestas.</p><p class="src a" style="--i:7">Caso ficticio.</p>
+</div>
+
+<div class="slide " id="risco">
+<h2 class="a">La misma filtración <em>no pesa igual</em></h2><ul class="ls"><li class="a" style="--c:var(--lav);--i:2"><b>Salud</b><span>Un diagnóstico expuesto puede costar un ascenso, un empleo, el respeto del equipo.</span></li><li class="a" style="--c:var(--cy);--i:3"><b>Género</b><span>El nombre anterior de una persona trans, revelado sin que ella quisiera. La ley no menciona la identidad de género en su lista de datos sensibles. El riesgo existe igual.</span></li><li class="a" style="--c:var(--go);--i:4"><b>Denuncia</b><span>Quien denunció acoso puede ser reconocida por un detalle del relato.</span></li><li class="a" style="--c:var(--co);--i:5"><b>Territorio</b><span>En una comunidad pequeña, decir el lugar ya es decir la persona.</span></li></ul><p class="lead a" style="--i:7">Y el proxy sigue ahí: borrar la columna “raza” no borra la raza. El barrio, la escuela y los ingresos todavía pueden hablar por ella.</p><p class="src a" style="--i:8">LGPD (Brasil), art. 6, IX: no discriminación. Para investigar proxies, ve al módulo 09.</p>
+</div>
+
+<div class="slide " id="eca">
+<h2 class="a">Niñas, niños y adolescentes: <em>mayor protección</em></h2><div class="row">
+<div class="col a" style="--c:var(--lav);--i:2"><h3>Cuando usas el dato</h3><p>La LGPD manda poner en primer lugar el interés superior de niñas, niños y adolescentes.</p><p>Un certificado, una nota, una foto o un relato de estudiante no va a una herramienta abierta.</p></div>
+<div class="col a" style="--c:var(--go);--i:4"><h3>Cuando creas o contratas</h3><p>El ECA Digital alcanza apps, juegos, sitios o chatbots hechos para ese público o a los que probablemente acceda. Entre las reglas:</p><p>· la configuración más protectora viene activada<br>· el dato para verificar la edad solo sirve para eso<br>· está prohibido perfilar para publicidad</p></div></div><p class="lead a" style="--i:6">¿Vale para un sistema de gobierno? La ley no trae una excepción expresa, y la guía de la autoridad brasileña no trata el caso. <strong>Consulta al área jurídica antes de lanzar.</strong></p><p class="src a" style="--i:7">LGPD, art. 14. Ley 15.211/2025 (Brasil), arts. 1, 7, 13, 22 y 26, vigente desde el 17/03/2026. Guía de la ANPD de octubre de 2026. Verificado el 29/12/2026.</p>
+</div>
+
+<div class="slide " id="dec">
+<h2 class="a">La IA puede recomendar. <em>No puede denegar.</em></h2><div class="row"><div class="col a" style="--c:var(--cy);--i:2"><h3>Lo que garantiza la ley</h3><p>Pedir la revisión de una decisión tomada solo por un sistema automatizado y recibir información clara sobre los criterios usados.</p></div><div class="col a" style="--c:var(--co);--i:3"><h3>Lo que la ley no dice</h3><p>Que la revisión la hará una persona. Ese fragmento fue vetado en 2019.</p></div><div class="col a" style="--c:var(--go);--i:4"><h3>Lo que defiende el CLIC</h3><p>Quien quita un derecho es una persona, con nombre, motivo y un canal para reclamar.</p></div></div><p class="punch a" style="--i:6">Si nadie firma, nadie responde.</p><p class="src a" style="--i:7">LGPD (Brasil), art. 20. La revisión de decisiones automatizadas está en la agenda regulatoria de la ANPD para 2027-2028.</p>
+</div>
+
+<div class="slide " id="agora">
+<h2 class="a">Ya lo pegué. <em>¿Y ahora?</em></h2><ul class="ls"><li class="a" style="--c:var(--lav);--i:2"><b>Detente</b><span>No sigas la conversación ni compartas su enlace.</span></li><li class="a" style="--c:var(--cy);--i:3"><b>Anota</b><span>Qué tipo de dato, de cuántas personas, en qué herramienta y cuándo. Sin copiar el dato otra vez.</span></li><li class="a" style="--c:var(--go);--i:4"><b>Avisa</b><span>El mismo día: jefatura, responsable de protección de datos y seguridad de la información.</span></li><li class="a" style="--c:var(--lav);--i:5"><b>Borra</b><span>La conversación, después de registrar y con la orientación de quienes avisaste.</span></li></ul><p class="lead a" style="--i:7">El organismo evalúa. En Brasil, si hay riesgo o daño relevante, avisa a la autoridad y a las personas afectadas, por regla general <strong>en tres días hábiles</strong>. Por eso importa avisar pronto.</p><p class="src a" style="--i:8">LGPD (Brasil), art. 48. Resolución CD/ANPD n.º 15/2024.</p>
+</div>
+
+<div class="slide " id="vez">
+<div class="split"><div><h2 class="a">Ahora es <em>tu turno</em></h2><p class="lead a" style="--i:2">Pon a prueba tu nivel: inicial, intermedio y avanzado. Seis preguntas en cada uno.</p><p class="lead a" style="--i:3">Después, reescribe un pedido tuyo sin exponer a nadie.</p><p class="lead a" style="--i:4"><a href="https://clicdiversidade.com/jornada/modulos/protecao-de-dados?aba=pratique&amp;lang=es" target="_blank" rel="noopener">Abrir la pestaña Practica</a></p></div><div class="qrb a" style="--i:3"><svg viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="41" height="41" fill="#fff"/><path fill="#070b24" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM35 2h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM38 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM15 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM35 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM35 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM32 7h1v1h-1zM38 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM35 8h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM38 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM25 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM37 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM33 11h1v1h-1zM34 11h1v1h-1zM36 11h1v1h-1zM37 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM24 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM37 12h1v1h-1zM38 12h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM16 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM35 13h1v1h-1zM38 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM38 14h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM33 15h1v1h-1zM35 15h1v1h-1zM37 15h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM23 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM35 16h1v1h-1zM37 16h1v1h-1zM38 16h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM37 17h1v1h-1zM2 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM32 18h1v1h-1zM34 18h1v1h-1zM36 18h1v1h-1zM37 18h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM33 19h1v1h-1zM37 19h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM35 20h1v1h-1zM38 20h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM35 21h1v1h-1zM38 21h1v1h-1zM2 22h1v1h-1zM5 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM19 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM36 22h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM34 23h1v1h-1zM36 23h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM35 24h1v1h-1zM38 24h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM7 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM37 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM37 26h1v1h-1zM38 26h1v1h-1zM2 27h1v1h-1zM3 27h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM33 27h1v1h-1zM35 27h1v1h-1zM36 27h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM12 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM33 28h1v1h-1zM36 28h1v1h-1zM37 28h1v1h-1zM38 28h1v1h-1zM2 29h1v1h-1zM4 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM33 29h1v1h-1zM34 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM2 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM36 30h1v1h-1zM38 30h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM17 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM34 31h1v1h-1zM37 31h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM11 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM38 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM16 33h1v1h-1zM18 33h1v1h-1zM21 33h1v1h-1zM22 33h1v1h-1zM24 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM34 33h1v1h-1zM37 33h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM8 34h1v1h-1zM11 34h1v1h-1zM13 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM17 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM22 34h1v1h-1zM24 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM28 34h1v1h-1zM29 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM36 34h1v1h-1zM37 34h1v1h-1zM2 35h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM8 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM15 35h1v1h-1zM17 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM32 35h1v1h-1zM35 35h1v1h-1zM36 35h1v1h-1zM37 35h1v1h-1zM38 35h1v1h-1zM2 36h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM8 36h1v1h-1zM12 36h1v1h-1zM17 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM22 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM35 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM13 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM18 37h1v1h-1zM26 37h1v1h-1zM30 37h1v1h-1zM31 37h1v1h-1zM32 37h1v1h-1zM34 37h1v1h-1zM35 37h1v1h-1zM38 37h1v1h-1zM2 38h1v1h-1zM3 38h1v1h-1zM4 38h1v1h-1zM5 38h1v1h-1zM6 38h1v1h-1zM7 38h1v1h-1zM8 38h1v1h-1zM10 38h1v1h-1zM12 38h1v1h-1zM14 38h1v1h-1zM16 38h1v1h-1zM17 38h1v1h-1zM18 38h1v1h-1zM21 38h1v1h-1zM22 38h1v1h-1zM25 38h1v1h-1zM26 38h1v1h-1zM30 38h1v1h-1zM31 38h1v1h-1zM32 38h1v1h-1zM33 38h1v1h-1zM35 38h1v1h-1zM38 38h1v1h-1z"/></svg></div></div>
+</div>
+
+<div class="slide " id="s9">
+<h2 class="a">Antes de <em>enviar</em></h2><div class="s9-right"><div class="s9-item" onclick="toggleCheck(this)"><span class="s9-checkbox"></span><span>Sé qué datos personales hay en lo que voy a enviar.</span></div><div class="s9-item" onclick="toggleCheck(this)"><span class="s9-checkbox"></span><span>Quité todo lo que la tarea no necesita.</span></div><div class="s9-item" onclick="toggleCheck(this)"><span class="s9-checkbox"></span><span>Sin el nombre, ¿todavía se puede saber quién es? Lo verifiqué.</span></div><div class="s9-item" onclick="toggleCheck(this)"><span class="s9-checkbox"></span><span>La herramienta está autorizada para este tipo de dato.</span></div><div class="s9-item" onclick="toggleCheck(this)"><span class="s9-checkbox"></span><span>No hay datos de niñas o niños, de salud ni de denuncias.</span></div><div class="s9-item" onclick="toggleCheck(this)"><span class="s9-checkbox"></span><span>La decisión final es de una persona, con nombre.</span></div></div><div><div class="pg"><span id="prog-label">0 de 6 completados</span><span id="prog-pct">0%</span></div><div class="bar"><div id="prog-fill"></div></div></div><p class="punch" id="s9-complete">Puedes enviar. Y sigue verificando la respuesta.</p>
+</div>
+
+<div class="slide " id="fim">
+<h2 class="a">Proteger datos es <em>proteger personas</em></h2><p class="lead a" style="--i:2">Para seguir en el CLIC: <a target="_top" href="/jornada/modulos/governanca">módulo 06, gobernanza</a> · <a target="_top" href="/jornada/modulos/antes-de-construir">módulo 08, contratos y proyectos</a> · <a target="_top" href="/jornada/modulos/auditando-dados-e-decisoes.html">módulo 09, auditoría</a></p>
+<div class="src a" style="--i:4">Fuentes verificadas el 29/12/2026. Las reglas cambian: consulta la versión vigente.<br><br>
+<a target="_blank" rel="noopener" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">LGPD, Lei 13.709/2018</a><br>
+<a target="_blank" rel="noopener" href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm">ECA Digital, Lei 15.211/2025</a><br>
+<a target="_blank" rel="noopener" href="https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-fornecedores-de-produtos-ou-servicos-de-tecnologia-da-informacao.pdf/@@display-file/file">Guía de la ANPD sobre el ECA Digital, oct/2026</a><br>
+<a target="_blank" rel="noopener" href="https://www.normasbrasil.com.br/norma/?id=458235">Resolución CD/ANPD n.º 15/2024, incidentes</a><br>
+<a target="_blank" rel="noopener" href="https://www.gov.br/anpd/pt-br/assuntos/noticias/ia-e-ambiente-digital-seguro-estao-entre-as-prioridades-da-agenda-regulatoria-da-anpd-para-2027-2028">Agenda regulatoria de la ANPD 2027-2028</a><br>
+<a target="_blank" rel="noopener" href="https://www.gov.br/servicoscompartilhados/pt-br/acesso-a-informacao/acoes-e-programas/governanca/ctti/Ata_de_Reuniao_61841817.pdf">Acta del MGI sobre la Portaria 3.485/2026</a></div>
+</div>
+</div>
+<nav class="nav"><button class="nb" id="pb" aria-label="Volver" onclick="go(-1)" disabled>←</button><div class="dots" id="dots"></div><button class="nb" id="nb2" aria-label="Avanzar" onclick="go(1)">→</button></nav>
+
+<script>
+/* FUNDO: poucos pontos de luz, sem malha */
+(function(){
+  const c=document.getElementById('bg'),x=c.getContext('2d'),COR=['196,181,253','125,211,252','233,196,106'];
+  const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let W,H,P=[];
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;if(calmo&&P.length)draw();};
+  const draw=()=>{
+    x.clearRect(0,0,W,H);
+    P.forEach(p=>{
+      if(!calmo){p.x=(p.x+p.vx+1)%1;p.y=(p.y+p.vy+1)%1;}
+      x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);x.fillStyle=`rgba(${p.c},${p.a})`;x.fill();
+    });
+    if(!calmo)requestAnimationFrame(draw);
+  };
+  rs();
+  P=Array.from({length:36},(_,i)=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.00012,vy:(Math.random()-.5)*.00012,r:Math.random()*1.1+.5,c:COR[i%3],a:Math.random()*.25+.1}));
+  addEventListener('resize',rs);draw();
+})();
+
+/* DECK */
+const SS=document.querySelectorAll('.slide');
+const TOTAL=SS.length;let cur=0,busy=false;
+const DE=document.getElementById('dots');
+const CT=document.getElementById('ctr');
+const PG=document.getElementById('prog');
+const PB=document.getElementById('pb');
+const NB=document.getElementById('nb2');
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('button');
+  d.type='button';d.setAttribute('aria-label','Ir a la pantalla '+(i+1));
+  d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>gt(i);
+  DE.appendChild(d);
+}
+/* ETAPAS: cada nome leva à primeira tela da etapa */
+const irPara=id=>gt([...SS].findIndex(x=>x.id===id));
+const ET=[['Reconocer', 's1'], ['Decidir', 'perg'], ['Proteger', 'nome'], ['Derechos', 'eca'], ['Actuar', 'agora']].map(([nome,id])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=nome;b.onclick=()=>irPara(id);
+  document.getElementById('etapas').appendChild(b);
+  return {b,i:[...SS].findIndex(x=>x.id===id)};
+});
+document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>irPara(b.dataset.ir)));
+const upd=()=>{
+  const et=ET.filter(e=>cur>=e.i).pop();
+  ET.forEach(e=>e===et?e.b.setAttribute('aria-current','step'):e.b.removeAttribute('aria-current'));
+  SS.forEach((x,i)=>{x.inert=i!==cur;});
+  CT.textContent=`${String(cur+1).padStart(2,'0')} / ${String(TOTAL).padStart(2,'0')}`;
+  PG.style.width=`${(cur+1)/TOTAL*100}%`;
+  PB.disabled=cur===0;NB.disabled=cur===TOTAL-1;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.className='dot'+(i===cur?' on':''));
+};
+const gt=idx=>{
+  if(busy||idx===cur||idx<0||idx>=TOTAL)return;
+  busy=true;SS[cur].classList.add('exit');const p=cur;
+  setTimeout(()=>{SS[p].classList.remove('active','exit');cur=idx;SS[cur].scrollTop=0;SS[cur].classList.add('active');try{SS[cur].getAnimations({subtree:true}).forEach(a=>{a.cancel();a.play();});}catch(e){}upd();setTimeout(()=>busy=false,600);},130);
+};
+/* CHECKLIST: no slide do checklist, avançar marca o próximo item; voltar desmarca o último */
+const CK=document.getElementById('s9'),CKI=[...SS].indexOf(CK);
+const go=d=>{
+  if(cur===CKI&&!busy&&innerWidth>800){ // no celular, marcar é só no toque
+    const it=[...CK.querySelectorAll('.s9-item')];
+    if(d>0){const n=it.find(i=>!i.classList.contains('checked'));if(n){toggleCheck(n);return;}}
+    else{const l=it.filter(i=>i.classList.contains('checked')).pop();if(l){toggleCheck(l);return;}}
+  }
+  gt(cur+d);
+};
+/* PASSADOR (controle remoto) — passador nao manda seta: avanca com PageDown,
+   volta com PageUp, pede tela preta com "b" ou ponto e dispara F5 no botao de
+   iniciar apresentacao. Sem tratar essas teclas o controle nao anda o slide e
+   o F5 recarrega o deck no meio da fala. */
+const AVANCA=['ArrowRight','ArrowDown','PageDown',' ','Spacebar','Enter'];
+const VOLTA=['ArrowLeft','ArrowUp','PageUp','Backspace'];
+let preto=null;
+function pretoAlterna(){
+  if(preto){preto.remove();preto=null;return;}
+  preto=document.createElement('div');
+  preto.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;cursor:pointer';
+  preto.addEventListener('click',e=>{e.stopPropagation();pretoAlterna();});
+  document.body.appendChild(preto);
+}
+function telaCheia(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(()=>{});
+}
+document.addEventListener('keydown',e=>{
+  // Enter e espaço acionam o botão ou link em foco; o resto segue passando tela.
+  if(!preto&&e.target.closest?.('button,a')&&['Enter',' ','Spacebar'].includes(e.key))return;
+  if(e.key==='F5'){e.preventDefault();telaCheia();return;}
+  // Com a tela preta ligada, a proxima tecla devolve o slide.
+  if(preto){e.preventDefault();pretoAlterna();return;}
+  if(e.key==='b'||e.key==='B'||e.key==='.'){e.preventDefault();pretoAlterna();return;}
+  if(AVANCA.includes(e.key)){e.preventDefault();go(1);}
+  if(VOLTA.includes(e.key)){e.preventDefault();go(-1);}
+});
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);},{passive:true});
+
+/* CHECKLIST */
+function toggleCheck(el){
+  el.classList.toggle('checked');
+  el.setAttribute('aria-checked',el.classList.contains('checked'));
+  el.querySelector('.s9-checkbox').textContent = el.classList.contains('checked') ? '✓' : '';
+  const all=document.querySelectorAll('.s9-item');
+  const done=[...all].filter(i=>i.classList.contains('checked')).length;
+  const total=all.length;
+  const pct=Math.round(done/total*100);
+  document.getElementById('prog-label').textContent=`${done} de ${total} completados`;
+  document.getElementById('prog-pct').textContent=`${pct}%`;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('s9-complete').style.display=done===total?'block':'none';
+  if(typeof upd==='function')upd();
+}
+
+document.querySelectorAll('.s9-item').forEach(el=>{
+  el.tabIndex=0;el.setAttribute('role','checkbox');el.setAttribute('aria-checked','false');
+  el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();toggleCheck(el);}});
+});
+upd();
+</script>
+</body>
+</html>

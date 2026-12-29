@@ -27,7 +27,7 @@ const SINAIS_PT = [
       <>
         Proteja identidades e direitos. Além de nunca inserir{' '}
         <strong className="text-ink">
-          dados sensíveis (CPF, saúde, justiça)
+          dados pessoais ou sigilosos (CPF, saúde, justiça)
         </strong>{' '}
         em plataformas abertas, pare e questione antes de automatizar
         processos. A IA não deve ser usada para tomar decisões finais que
@@ -91,7 +91,7 @@ const SINAIS_ES = [
       <>
         Protege identidades y derechos. Además de nunca ingresar{' '}
         <strong className="text-ink">
-          datos sensibles (documento de identidad, salud, justicia)
+          datos personales o reservados (documento de identidad, salud, justicia)
         </strong>{' '}
         en plataformas abiertas, detente y cuestiona antes de automatizar
         procesos. La IA no debe usarse para tomar decisiones finales que
